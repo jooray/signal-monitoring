@@ -51,6 +51,8 @@ LXMF_PROPAGATION="32112312312312312312312312312312"
 #REMIND_MINUTES=60           # repeat the message this often while a check is failing
 #UNKNOWN_ALERT_MINUTES=180   # a check that cannot find out: say so after this long
 #CHECK_TIMEOUT=240           # seconds before a check_script that hangs is killed
+#NOTIFY_TIMEOUT=60           # seconds before a messenger that hangs is killed
+#LXMF_TIMEOUT=300            # the same for lxmf, which can take minutes
 
 ##### CHECKS
 

@@ -21,6 +21,7 @@ NOTIFIERS=""
 NOTIFY_ATTEMPTS=3        # tries per messenger and message
 NOTIFY_RETRY_DELAY=20    # seconds between them
 NOTIFY_TIMEOUT=60        # seconds before a messenger that hangs is killed
+LXMF_TIMEOUT=300         # the same for LXMF, finding a way through the mesh takes time
 
 REMIND_MINUTES=60            # repeat the message this often while a check is failing
 UNKNOWN_ALERT_MINUTES=180    # a check that cannot find out: say so after this long
@@ -49,7 +50,7 @@ function notify_matrix {
 }
 
 function notify_lxmf {
-    printf '%s\n' "$1" | limited "$NOTIFY_TIMEOUT" LXMF-NotifyBot.py "${LXMF_DESTINATION}" "${LXMF_NAME}" "${LXMF_PROPAGATION}"
+    printf '%s\n' "$1" | limited "$LXMF_TIMEOUT" LXMF-NotifyBot.py "${LXMF_DESTINATION}" "${LXMF_NAME}" "${LXMF_PROPAGATION}"
 }
 
 function notify_simplex {
@@ -149,9 +150,12 @@ function check_failed {
     fi
     if [ "${notify_on_failures}" != 1 ]; then
         log "check_failed notification not sent, will retry first"
-    elif notify "❌ ${description}"; then
-        echo "${description}" >"${check_name}-error"
+        return 1
     fi
+    # Written first, so that the next run knows about it even if sending is slow.
+    # If nobody could be told, forget it and try again on the next run.
+    echo "${description}" >"${check_name}-error"
+    notify "❌ ${description}" || rm -f "${check_name}-error"
     return 1
 }
 
