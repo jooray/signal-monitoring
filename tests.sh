@@ -103,4 +103,10 @@ sed -i.bak 's/^NOTIFIERS=.*/NOTIFIERS="one pigeon"/' "$WORK/state/config.sh"
 bash "$SCRIPT" 2>/dev/null
 expect "an unknown messenger is an error" "1" "$?"
 
+# Without HOME it has to find the real home directory. Only the part before MAIN is run.
+real_home=$(env -u HOME bash -c 'echo ~')
+expect "it works without HOME" "$real_home/.signal-monitoring" \
+    "$(env -u HOME -u SIGNAL_MONITORING_DIR SIGNAL_MONITORING_CONFIG=/nonexistent bash -c \
+        "source <(sed '/^##### MAIN/,\$d' '$SCRIPT'); echo \$STATE_DIR")"
+
 [ "$failures" = 0 ] && echo "All passed" || { echo "$failures failed"; exit 1; }

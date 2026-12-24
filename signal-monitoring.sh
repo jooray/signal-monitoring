@@ -9,6 +9,14 @@
 #   signal-monitoring.sh              run the checks (this goes to cron)
 #   signal-monitoring.sh test [text]  send a test message through every messenger
 
+# Some task schedulers (Synology DSM) do not set HOME. An unset HOME makes ~ come from
+# the user database.
+if [ -z "${HOME}" ]; then
+    unset HOME
+    HOME=~
+fi
+export HOME
+
 STATE_DIR="${SIGNAL_MONITORING_DIR:-$HOME/.signal-monitoring}"
 CONFIG="${SIGNAL_MONITORING_CONFIG:-$STATE_DIR/config.sh}"
 
